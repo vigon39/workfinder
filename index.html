@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск работы - WorkFinder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Поиск */
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            background: #5a67d8;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        /* Контент */
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Карточки вакансий */
+        .vacancy-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .vacancy-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .vacancy-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .company-name {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .salary {
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+
+        .description {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #edf2f7;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* Список компаний */
+        .company-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .company-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .company-location {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .vacancies-toggle {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .vacancies-list {
+            display: none;
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+
+        .vacancies-list.show {
+            display: block;
+        }
+
+        .vacancy-item {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .vacancy-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Нет результатов */
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 WorkFinder</h1>
+            <p class="subtitle">Найди работу своей мечты</p>
+            <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию вакансии или компании...">
+                <button onclick="searchVacancies()" class="search-btn">Найти</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('vacancies')">📋 Вакансии</button>
+            <button class="tab" onclick="showTab('companies')">🏢 Компании</button>
+        </div>
+
+        <div class="content">
+            <div id="vacanciesTab">
+                <!-- Здесь будут вакансии -->
+            </div>
+            <div id="companiesTab" style="display: none;">
+                <!-- Здесь будут компании -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные о вакансиях и компаниях
+        const companies = [
+            { id: 1, name: "Яндекс", location: "Москва", description: "IT и интернет-сервисы" },
+            { id: 2, name: "Сбер", location: "Москва", description: "Банк и экосистема" },
+            { id: 3, name: "Тинькофф", location: "Москва", description: "Финтех" }
+        ];
+
+        let vacancies = [
+            { id: 1, title: "Python-разработчик", company: "Яндекс", salary: "от 250 000 ₽", description: "Разработка бэкенда на Python, Flask, Django" },
+            { id: 2, title: "Data Scientist", company: "Яндекс", salary: "от 300 000 ₽", description: "Машинное обучение, анализ данных" },
+            { id: 3, title: "Java-разработчик", company: "Сбер", salary: "от 270 000 ₽", description: "Разработка микросервисов на Java" },
+            { id: 4, title: "iOS-разработчик", company: "Тинькофф", salary: "от 280 000 ₽", description: "Разработка мобильного приложения на Swift" },
+            { id: 5, title: "QA Инженер", company: "Сбер", salary: "от 200 000 ₽", description: "Автоматизация тестирования" }
+        ];
+
+        let currentSearchTerm = '';
+
+        // Показать нужную вкладку
+        function showTab(tabName) {
+            const vacanciesTab = document.getElementById('vacanciesTab');
+            const companiesTab = document.getElementById('companiesTab');
+            const tabs = document.querySelectorAll('.tab');
+            
+            if (tabName === 'vacancies') {
+                vacanciesTab.style.display = 'block';
+                companiesTab.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+                renderVacancies();
+            } else {
+                vacanciesTab.style.display = 'none';
+                companiesTab.style.display = 'block';
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+                renderCompanies();
+            }
+        }
+
+        // Поиск вакансий
+        function searchVacancies() {
+            const searchInput = document.getElementById('searchInput');
+            currentSearchTerm = searchInput.value.toLowerCase();
+            renderVacancies();
+        }
+
+        // Отрисовка вакансий
+        function renderVacancies() {
+            const container = document.getElementById('vacanciesTab');
+            let filteredVacancies = vacancies;
+            
+            if (currentSearchTerm) {
+                filteredVacancies = vacancies.filter(v => 
+                    v.title.toLowerCase().includes(currentSearchTerm) ||
+                    v.company.toLowerCase().includes(currentSearchTerm)
+                );
+            }
+            
+            if (filteredVacancies.length === 0) {
+                container.innerHTML = '<div class="no-results">😕 Ничего не найдено. Попробуйте изменить поиск.</div>';
+                return;
+            }
+            
+            container.innerHTML = filteredVacancies.map(v => `
+                <div class="vacancy-card" onclick="alert('Отклик на вакансию: ${v.title}\\nСвяжитесь с нами по email: jobs@${v.company.toLowerCase()}.com')">
+                    <div class="vacancy-title">${v.title}</div>
+                    <div class="company-name">${v.company}</div>
+                    <div class="salary">${v.salary}</div>
+                    <div class="description">${v.description}</div>
+                    <div class="badge">🔥 Актуально</div>
+                </div>
+            `).join('');
+        }
+
+        // Отрисовка компаний
+        function renderCompanies() {
+            const container = document.getElementById('companiesTab');
+            
+            container.innerHTML = companies.map(company => {
+                const companyVacancies = vacancies.filter(v => v.company === company.name);
+                return `
+                    <div class="company-item">
+                        <h3>${company.name}</h3>
+                        <div class="company-location">📍 ${company.location}</div>
+                        <div class="description">${company.description}</div>
+                        <div class="badge">Вакансий: ${companyVacancies.length}</div>
+                        <div class="vacancies-toggle" onclick="toggleVacancies(${company.id})">
+                            ▼ Показать вакансии компании
+                        </div>
+                        <div id="company-vacancies-${company.id}" class="vacancies-list">
+                            ${companyVacancies.map(v => `
+                                <div class="vacancy-item">
+                                    <strong>${v.title}</strong> — ${v.salary}<br>
+                                    <small>${v.description}</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Показать/скрыть вакансии компании
+        function toggleVacancies(companyId) {
+            const element = document.getElementById(`company-vacancies-${companyId}`);
+            element.classList.toggle('show');
+        }
+
+        // Инициализация
+        renderVacancies();
+
+        // Поиск при вводе текста
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            searchVacancies();
+        });
+    </script>
+</body>
+</html>
